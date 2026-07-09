@@ -1,0 +1,71 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moondrift/moondriftwatch/metrics"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn evaluate_categorical_feature(String, Array[String], Array[String], ThresholdConfig) -> FeatureDriftReport
+
+pub fn evaluate_continuous_feature(String, Array[Double], Array[Double], ThresholdConfig) -> FeatureDriftReport
+
+pub fn summarize_dataset_drift(String, Array[FeatureDriftReport]) -> DatasetDriftSummary
+
+// Errors
+
+// Types and methods
+pub(all) struct DatasetDriftSummary {
+  dataset_name : String
+  total_features : Int
+  severe_count : Int
+  moderate_count : Int
+  slight_count : Int
+  no_drift_count : Int
+  overall_grade : DriftGrade
+  features : Array[FeatureDriftReport]
+  recommendation : String
+} derive(Eq, @debug.Debug)
+
+pub(all) enum DriftGrade {
+  NoDrift
+  SlightDrift
+  ModerateDrift
+  SevereDrift
+} derive(Eq, @debug.Debug)
+pub fn DriftGrade::requires_action(Self) -> Bool
+pub fn DriftGrade::to_string(Self) -> String
+
+pub(all) struct FeatureDriftReport {
+  feature_name : String
+  feature_type : FeatureType
+  primary_score : Double
+  primary_metric_name : String
+  grade : DriftGrade
+  ks_significant : Bool
+  missing_rate_diff : Double
+  alert_message : String
+  diagnostic_details : String
+} derive(Eq, @debug.Debug)
+
+pub(all) enum FeatureType {
+  ContinuousFeature
+  CategoricalFeature
+} derive(Eq, @debug.Debug)
+pub fn FeatureType::to_string(Self) -> String
+
+pub(all) struct ThresholdConfig {
+  psi_moderate_threshold : Double
+  psi_severe_threshold : Double
+  tvd_moderate_threshold : Double
+  tvd_severe_threshold : Double
+  missing_rate_diff_threshold : Double
+  ks_alpha_level : Double
+} derive(Eq, @debug.Debug)
+pub fn ThresholdConfig::default() -> Self
+pub fn ThresholdConfig::strict() -> Self
+
+// Type aliases
+
+// Traits
+
