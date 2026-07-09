@@ -1,0 +1,70 @@
+///| Generate standalone HTML report from dataset drift summary
+pub fn generate_html_report(
+  summary : @metrics.DatasetDriftSummary
+) -> String {
+  let mut buf = "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n"
+  buf = buf + "  <meta charset=\"UTF-8\">\n"
+  buf = buf + "  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n"
+  buf = buf + "  <title>MoonDriftWatch Report - " + summary.dataset_name + "</title>\n"
+  buf = buf + "  <style>\n"
+  buf = buf + "    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 40px; background: #f8fafc; color: #1e293b; }\n"
+  buf = buf + "    .container { max-width: 1200px; margin: auto; background: white; padding: 32px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }\n"
+  buf = buf + "    h1 { margin-top: 0; color: #0f172a; border-bottom: 2px solid #e2e8f0; padding-bottom: 16px; }\n"
+  buf = buf + "    .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin: 24px 0; }\n"
+  buf = buf + "    .card { padding: 20px; border-radius: 8px; border: 1px solid #e2e8f0; text-align: center; }\n"
+  buf = buf + "    .card.severe { background: #fef2f2; border-color: #fecaca; color: #991b1b; }\n"
+  buf = buf + "    .card.moderate { background: #fffbeb; border-color: #fde68a; color: #92400e; }\n"
+  buf = buf + "    .card.slight { background: #fefce8; border-color: #fef08a; color: #854d0e; }\n"
+  buf = buf + "    .card.stable { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }\n"
+  buf = buf + "    .num { font-size: 32px; font-weight: bold; margin: 8px 0; }\n"
+  buf = buf + "    .rec-box { padding: 16px; border-left: 4px solid #3b82f6; background: #eff6ff; margin: 24px 0; border-radius: 4px; font-weight: 500; }\n"
+  buf = buf + "    table { width: 100%; border-collapse: collapse; margin-top: 24px; }\n"
+  buf = buf + "    th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid #e2e8f0; }\n"
+  buf = buf + "    th { background: #f1f5f9; font-weight: 600; }\n"
+  buf = buf + "    .badge { padding: 4px 10px; border-radius: 9999px; font-size: 13px; font-weight: 600; }\n"
+  buf = buf + "    .badge.severe { background: #fee2e2; color: #991b1b; }\n"
+  buf = buf + "    .badge.moderate { background: #fef3c7; color: #92400e; }\n"
+  buf = buf + "    .badge.slight { background: #fef9c3; color: #854d0e; }\n"
+  buf = buf + "    .badge.stable { background: #dcfce7; color: #166534; }\n"
+  buf = buf + "  </style>\n</head>\n<body>\n  <div class=\"container\">\n"
+  buf = buf + "    <h1>🚀 MoonDriftWatch Data Drift Report: <code>" + summary.dataset_name + "</code></h1>\n"
+  buf = buf + "    <div class=\"rec-box\">💡 Recommendation: " + summary.recommendation + "</div>\n"
+  buf = buf + "    <div class=\"summary-grid\">\n"
+  buf = buf + "      <div class=\"card severe\"><div>Severe Drift</div><div class=\"num\">" + summary.severe_count.to_string() + "</div></div>\n"
+  buf = buf + "      <div class=\"card moderate\"><div>Moderate Drift</div><div class=\"num\">" + summary.moderate_count.to_string() + "</div></div>\n"
+  buf = buf + "      <div class=\"card slight\"><div>Slight Drift</div><div class=\"num\">" + summary.slight_count.to_string() + "</div></div>\n"
+  buf = buf + "      <div class=\"card stable\"><div>No Drift (Stable)</div><div class=\"num\">" + summary.no_drift_count.to_string() + "</div></div>\n"
+  buf = buf + "    </div>\n"
+  buf = buf + "    <h2>Feature Evaluation Breakdown</h2>\n"
+  buf = buf + "    <table>\n"
+  buf = buf + "      <thead><tr><th>Feature</th><th>Type</th><th>Metric</th><th>Score</th><th>Status</th><th>KS Alert</th><th>Missing Shift</th><th>Notes</th></tr></thead>\n"
+  buf = buf + "      <tbody>\n"
+
+  for f in summary.features {
+    let (badge_class, badge_text) = match f.grade {
+      SevereDrift => ("severe", "Severe")
+      ModerateDrift => ("moderate", "Moderate")
+      SlightDrift => ("slight", "Slight")
+      NoDrift => ("stable", "Stable")
+    }
+    let ks_str = if f.ks_significant { "<b>Yes</b>" } else { "No" }
+    let score_str = format_double_approx(f.primary_score)
+    let miss_str = format_double_approx(f.missing_rate_diff)
+
+    buf = buf + "        <tr>\n"
+    buf = buf + "          <td><b>" + f.feature_name + "</b></td>\n"
+    buf = buf + "          <td>" + f.feature_type.to_string() + "</td>\n"
+    buf = buf + "          <td>" + f.primary_metric_name + "</td>\n"
+    buf = buf + "          <td><code>" + score_str + "</code></td>\n"
+    buf = buf + "          <td><span class=\"badge " + badge_class + "\">" + badge_text + "</span></td>\n"
+    buf = buf + "          <td>" + ks_str + "</td>\n"
+    buf = buf + "          <td>" + miss_str + "</td>\n"
+    buf = buf + "          <td>" + f.diagnostic_details + "</td>\n"
+    buf = buf + "        </tr>\n"
+  }
+
+  buf = buf + "      </tbody>\n    </table>\n"
+  buf = buf + "    <p style=\"margin-top: 32px; font-size: 13px; color: #64748b; text-align: center;\">Generated by MoonDriftWatch · OSC 2026 MLOps Toolchain</p>\n"
+  buf = buf + "  </div>\n</body>\n</html>\n"
+  buf
+}
