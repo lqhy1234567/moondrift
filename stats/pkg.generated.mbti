@@ -1,0 +1,154 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moondrift/moondriftwatch/stats"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn approx_sqrt(Double) -> Double
+
+pub fn build_equal_width_bins(Double, Double, Int) -> Array[(Double, Double)]
+
+pub fn build_quantile_bins(Array[Double], Int) -> Array[(Double, Double)]
+
+pub fn calculate_categorical_drift(Array[String], Array[String]) -> CategoricalDriftResult
+
+pub fn calculate_divergence(Array[Double], Array[Double], BinningStrategy) -> DivergenceResult
+
+pub fn calculate_ks(Array[Double], Array[Double]) -> KsResult
+
+pub fn calculate_missing_drift_categorical(Array[String], Array[String]) -> MissingRateResult
+
+pub fn calculate_missing_drift_continuous(Array[Double], Array[Double]) -> MissingRateResult
+
+pub fn calculate_moments(Array[Double]) -> MomentsSummary
+
+pub fn calculate_moments_drift(Array[Double], Array[Double]) -> MomentsDriftResult
+
+pub fn calculate_psi(Array[Double], Array[Double], BinningStrategy) -> PsiResult
+
+pub fn calculate_quantile_shift(Array[Double], Array[Double]) -> QuantileShiftResult
+
+pub fn compute_histogram(Array[Double], Array[(Double, Double)]) -> ContinuousDistribution
+
+pub fn compute_min_max(Array[Double]) -> (Double, Double)
+
+pub fn sort_doubles(Array[Double]) -> Array[Double]
+
+// Errors
+
+// Types and methods
+pub(all) struct BinInterval {
+  lower : Double
+  upper : Double
+  count : Int
+  proportion : Double
+} derive(Eq, @debug.Debug)
+
+pub(all) enum BinningStrategy {
+  EqualWidth(Int)
+  Quantile(Int)
+} derive(Eq, @debug.Debug)
+
+pub(all) struct CategoricalDriftResult {
+  categories : Array[CategoryFrequency]
+  total_variation_distance : Double
+  chi_square_statistic : Double
+  max_category_shift : String
+  max_shift_amount : Double
+} derive(Eq, @debug.Debug)
+
+pub(all) struct CategoryFrequency {
+  category : String
+  reference_count : Int
+  target_count : Int
+  reference_prop : Double
+  target_prop : Double
+  proportion_diff : Double
+} derive(Eq, @debug.Debug)
+
+pub(all) struct ContinuousDistribution {
+  intervals : Array[BinInterval]
+  total_count : Int
+  missing_count : Int
+  missing_rate : Double
+} derive(Eq, @debug.Debug)
+
+pub(all) struct DivergenceResult {
+  kl_divergence : Double
+  js_divergence : Double
+  js_distance : Double
+} derive(Eq, @debug.Debug)
+
+pub(all) struct KsResult {
+  ks_statistic : Double
+  max_drift_point : Double
+  ref_cdf_at_max : Double
+  tgt_cdf_at_max : Double
+  is_significant : Bool
+} derive(Eq, @debug.Debug)
+
+pub(all) struct MissingRateResult {
+  ref_total_count : Int
+  ref_missing_count : Int
+  ref_missing_rate : Double
+  tgt_total_count : Int
+  tgt_missing_count : Int
+  tgt_missing_rate : Double
+  rate_diff : Double
+  rate_ratio : Double
+  is_significant_increase : Bool
+} derive(Eq, @debug.Debug)
+
+pub(all) struct MomentsDriftResult {
+  ref_moments : MomentsSummary
+  tgt_moments : MomentsSummary
+  mean_diff : Double
+  variance_ratio : Double
+  t_statistic : Double
+  is_mean_shifted : Bool
+} derive(Eq, @debug.Debug)
+
+pub(all) struct MomentsSummary {
+  count : Int
+  mean : Double
+  variance : Double
+  std_dev : Double
+} derive(Eq, @debug.Debug)
+
+pub(all) struct PsiBinContribution {
+  bin_index : Int
+  lower_bound : Double
+  upper_bound : Double
+  reference_count : Int
+  target_count : Int
+  reference_prop : Double
+  target_prop : Double
+  contribution : Double
+} derive(Eq, @debug.Debug)
+
+pub(all) struct PsiResult {
+  total_psi : Double
+  bin_contributions : Array[PsiBinContribution]
+  num_bins : Int
+  has_zero_bins : Bool
+} derive(Eq, @debug.Debug)
+
+pub(all) struct QuantilePoint {
+  quantile : Double
+  ref_value : Double
+  tgt_value : Double
+  difference : Double
+} derive(Eq, @debug.Debug)
+
+pub(all) struct QuantileShiftResult {
+  quantiles : Array[QuantilePoint]
+  wasserstein_distance : Double
+  max_quantile_shift : Double
+} derive(Eq, @debug.Debug)
+
+// Type aliases
+
+// Traits
+
