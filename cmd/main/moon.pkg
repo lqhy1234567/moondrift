@@ -1,0 +1,8 @@
+import {
+  "moondrift/moondriftwatch/metrics",
+  "moondrift/moondriftwatch/reporter",
+}
+
+options(
+  "is-main": true,
+)
